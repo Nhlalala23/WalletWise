@@ -11,6 +11,99 @@
         Logout
     </button>
 
+    <hr>
+
+    <div class="row mt-4">
+        <div class="col-md-3 mb-3">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h6>Total Income</h6>
+                    <h3 class="text-success">
+                        {{totalIncome() | currency: 'R' :'symbol': '1.2-2':'en-ZA'}} </h3>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h6>Total Expenses</h6>
+                    <h3 class="text-danger">
+                        {{totalExpenses() | currency: 'R' :'symbol': '1.2-2':'en-ZA'}} </h3>
+
+                </div>
+
+            </div>
+
+        </div>
+
+         <div class="col-md-3 mb-3">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h6>Current Balance</h6>
+                    <h3 class="text-success">
+                        {{balance() | currency: 'R' :'symbol': '1.2-2':'en-ZA'}} </h3>
+
+                </div>
+
+            </div>
+
+        </div>
+
+          <div class="col-md-3 mb-3">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h6>Total Transactions</h6>
+                    <h3 class="text-success">
+                        {{transactions().length}} </h3>
+                </div>
+            </div>
+        </div>
+
+
+    </div>
+
+
+    <h3>Recent Transactions</h3>
+    <!-- <p>Number of transactions: {{transactions().length}}</p> -->
+
+    @if (transactions().length > 0){
+        <div class="table-responsive">
+            <table class="table table-stripped table-hover">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Category</th>
+                        <th>Date</th>
+                        <th>Type</th>
+                        <th>Amount</th>
+                        
+                    </tr>
+
+                </thead>
+
+                <tbody>
+                    @for (transaction  of transactions(); track transaction.id) {
+                        <tr>
+                            <td>{{transaction.title}}</td>
+                            <td>{{transaction.category}}</td>
+                            <td>{{transaction.date | date:'mediumDate'}}</td>
+                            <td>{{transaction.type}}</td>
+                            <td>{{transaction.amount | currency:'ZAR' : 'symbol': '1.2-2':'en-ZA'}}</td>
+                        </tr>
+                    }
+                </tbody>
+
+            </table>
+
+        </div>
+    } @else{
+        <p>You haven't added any transactions yet.</p>
+    }
+
     }
 
 

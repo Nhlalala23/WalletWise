@@ -6,16 +6,21 @@ import { routes } from './app.routes';
 
 import { provideFirebaseApp, initializeApp } from '@angular/fire/app';
 import { provideAuth, getAuth } from '@angular/fire/auth';
+import { provideFirestore, getFirestore } from '@angular/fire/firestore';
 
 import { firebaseConfig } from '../Firebase/firebase.config';
 
+import {provideCharts,withDefaultRegisterables } from 'ng2-charts'
+
 export const appConfig: ApplicationConfig = {
-   providers: [
+  providers: [
     provideRouter(routes),
     provideHttpClient(),
 
     provideFirebaseApp(() => initializeApp(firebaseConfig)),
-    provideAuth(() => getAuth())
+    provideAuth(() => getAuth()),
+    provideFirestore(() => getFirestore()),
+
+    provideCharts(withDefaultRegisterables())
   ]
 };
-

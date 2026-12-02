@@ -1,34 +1,101 @@
-import { Component,inject } from '@angular/core';
-import{Auth,authState} from '@angular/fire/auth';
+import { Component, inject,signal } from '@angular/core';
+import { Auth, authState } from '@angular/fire/auth';
 import { AuthService } from '../services/auth.services';
-import {Router} from '@angular/router';
-import{MatButtonModule} from '@angular/material/button';
-import { AsyncPipe } from '@angular/common';
+import { Router } from '@angular/router';
+import { MatButtonModule } from '@angular/material/button';
+import { AsyncPipe, CurrencyPipe, DatePipe } from '@angular/common';
+import { TransactionService } from '../services/transaction';
+import { Transaction } from '../models/transaction.model';
+import { firstValueFrom } from 'rxjs';
 
 
 @Component({
   selector: 'app-dashboard',
-  imports: [MatButtonModule, 
-    AsyncPipe],
+  imports: [MatButtonModule,
+    AsyncPipe,
+    CurrencyPipe,
+    DatePipe,
+  ],
+  standalone: true,
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css',
 })
 export class Dashboard {
-  private authService =inject(AuthService);
+  private authService = inject(AuthService);
   private router = inject(Router);
   private auth = inject(Auth);
+  private transactionService = inject(TransactionService);
 
-  //$ is a naming convention used to identify Observable streams in Angular. 
-  // It helps developers quickly recognize that the variable represents a stream 
-  // of data that can be subscribed to and observed for changes.
+  transactions = signal<Transaction[]>([]);
   user$ = authState(this.auth);
-  
-  async logout():Promise<void>{
+
+  totalIncome = signal(0);
+  totalExpenses =signal(0);
+  balance = signal(0);
+
+  constructor() {
+    this.loadTransactions();
+  }
+
+  async loadTransactions() {
+    const user = await new Promise<any>((resolve)=>{
+      const subscription = this.user$.subscribe(currentUser =>{
+        subscription.unsubscribe();
+        resolve(currentUser);
+      })
+    })
+
+    if (!user) {
+      console.log('No logged-in user');
+      return;
+    }
+      console.log('Logged-in UID:',user.uid);
+
     try {
+     const data = await this.transactionService.getTransactions(user.uid);
+     this.transactions.set(data);
+
+     this.calculateSummary();
+
+
+    // console.log('Transactions loaded:', this.transactions());
+      // console.log('Fetched data:', this.transactions);
+      // console.log('Array length :', this.transactions.length);
+      // console.log('Dashboard property:', this.transactions);
+
+    } catch (error) {
+
+      console.error('Failed to load transactions:', error);
+    }
+
+  }
+
+  calculateSummary(){
+    const transactions = this.transactions();
+
+    const income = transactions
+      .filter(t => t.type === 'income')
+      .reduce((total, t)=> total + Number(t.amount),0);
+
+    const expenses = transactions
+    .filter(t =>t.type === 'expense')
+    .reduce((total, t) => total + Number(t.amount), 0);
+
+    this.totalIncome.set(income);
+    this.totalExpenses.set(expenses);
+    this.balance.set(income - expenses);
+  }
+
+  async logout(): Promise<void> {
+    try {
+
       await this.authService.logout();
       await this.router.navigate(['/login']);
-        }catch (error){
-          console.error('Logout failed:',error);
-        }
+
+    } catch (error) {
+      console.error('Logout failed:', error);
+    }
   }
+
+
 }
