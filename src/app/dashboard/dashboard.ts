@@ -3,10 +3,9 @@ import { Auth, authState } from '@angular/fire/auth';
 import { AuthService } from '../services/auth.services';
 import { Router } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
-import { AsyncPipe, CurrencyPipe, DatePipe } from '@angular/common';
+import { AsyncPipe, CurrencyPipe, DatePipe,TitleCasePipe } from '@angular/common';
 import { TransactionService } from '../services/transaction';
 import { Transaction } from '../models/transaction.model';
-import { firstValueFrom } from 'rxjs';
 import { BaseChartDirective } from 'ng2-charts';
 import { ChartConfiguration } from 'chart.js';
 
@@ -17,6 +16,7 @@ import { ChartConfiguration } from 'chart.js';
     AsyncPipe,
     CurrencyPipe,
     DatePipe,
+    TitleCasePipe,
     BaseChartDirective,
 
   ],

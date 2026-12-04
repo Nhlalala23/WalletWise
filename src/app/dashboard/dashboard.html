@@ -1,25 +1,40 @@
 <div class="dashboard-container">
     <!-- async subcribes to the Observable -->
     @if (user$ | async; as user){
-    <h2> Welcome to WalletWise!</h2>
+    
+        <div class="dashboard-header">
+            <div>
+                <h2>Welcome back!</h2>
+                <p class="welcome-text">
+                    Here's an overview of your finances,
+                </p>
+                <small class="user-email">
+                    <i class="bi bi-person-circle"></i>
+                    {{user.email}}
+                </small>
+            </div>
+            <button mat-raised-button
+                    color="warn"
+                    (click)="logout()">
+                     <i class="bi bi-box-arrow-right"></i>
+                     Logout
+             </button>
 
-    <p>Logged in as {{user.email}}</p>
-    <p>Email: {{user.email}}</p>
-    <p>User ID: {{user.uid}}</p>
+        </div>
 
-    <button mat-raised-button color="warn" (click)="logout()">
-        Logout
-    </button>
+    
 
     <hr>
 
     <div class="row mt-4">
         <div class="col-md-3 mb-3">
-            <div class="card shadow-sm">
+            <div class="card summary-card income-card h-100">
                 <div class="card-body">
                     <h6>Total Income</h6>
                     <h3 class="text-success">
-                        {{totalIncome() | currency: 'R' :'symbol': '1.2-2':'en-ZA'}} </h3>
+                        {{totalIncome() | currency: 'R' :'symbol': '1.2-2':'en-ZA'}}
+                    </h3>
+                    <small>Money received</small>
 
                 </div>
 
@@ -28,12 +43,12 @@
         </div>
 
         <div class="col-md-3 mb-3">
-            <div class="card shadow-sm">
+            <div class="card summary-card expense-card h-100">
                 <div class="card-body">
                     <h6>Total Expenses</h6>
                     <h3 class="text-danger">
                         {{totalExpenses() | currency: 'R' :'symbol': '1.2-2':'en-ZA'}} </h3>
-
+                        <small>Money spent</small>
                 </div>
 
             </div>
@@ -41,12 +56,12 @@
         </div>
 
          <div class="col-md-3 mb-3">
-            <div class="card shadow-sm">
+            <div class="card summary-card balance-card h-100">
                 <div class="card-body">
                     <h6>Current Balance</h6>
                     <h3 class="text-success">
                         {{balance() | currency: 'R' :'symbol': '1.2-2':'en-ZA'}} </h3>
-
+                        <small>Availabe balanced</small>
                 </div>
 
             </div>
@@ -54,11 +69,12 @@
         </div>
 
           <div class="col-md-3 mb-3">
-            <div class="card shadow-sm">
+            <div class="card summary-card transactions-card h-100">
                 <div class="card-body">
                     <h6>Total Transactions</h6>
                     <h3 class="text-success">
                         {{transactions().length}} </h3>
+                    <small>Recorded transactions</small>
                 </div>
             </div>
         </div>
@@ -96,12 +112,21 @@
      </div>
 
 
-    <h3>Recent Transactions</h3>
+     <div class="transactions-header">
+        <div>
+            <h3>Recent Transactions</h3>
+            <p>Keep track of your financial activity.</p>
+        </div>
+        <span class="transaction-count">
+            {{transactions().length}} Transactions
+
+        </span>
+     </div>
     <!-- <p>Number of transactions: {{transactions().length}}</p> -->
 
     @if (transactions().length > 0){
         <div class="table-responsive">
-            <table class="table table-stripped table-hover">
+            <table class="table table-striped table-hover">
                 <thead>
                     <tr>
                         <th>Title</th>
@@ -120,7 +145,16 @@
                             <td>{{transaction.title}}</td>
                             <td>{{transaction.category}}</td>
                             <td>{{transaction.date | date:'mediumDate'}}</td>
-                            <td>{{transaction.type}}</td>
+                            <td>
+                                <span
+                                    class="badge"
+                                    [class.bg-success]="transaction.type === 'income'"
+                                    [class.bg-danger] ="transaction.type === 'expense'">
+
+                                    {{transaction.type | titlecase}}
+
+                                </span>
+                            </td>
                             <td>{{transaction.amount | currency:'ZAR' : 'symbol': '1.2-2':'en-ZA'}}</td>
                         </tr>
                     }
@@ -130,7 +164,14 @@
 
         </div>
     } @else{
-        <p>You haven't added any transactions yet.</p>
+        <div class="empty-state">
+            <i class="bi bi-receipt"></i>
+            <h5>No transactions yet</h5>
+            <p>Your recent financial activity will appear here
+                once you add a transaction.
+            </p>
+
+        </div>
     }
 
     }
