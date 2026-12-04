@@ -62,9 +62,38 @@
                 </div>
             </div>
         </div>
-
+<!-- Bar Chart -->
 
     </div>
+
+    <div class="card shadow-sm mt-4">
+        <div class="card-body">
+            <h5>Income vs Expenses</h5>
+            <canvas
+                baseChart
+                [data]="incomeExpenseChartData"
+                [options]="incomeExpensesChartOptions"
+                [type]="'bar'">
+                </canvas>
+
+            
+        </div>
+
+    </div>
+
+    <!-- doghnut chart -->
+     <div class="card shadow-sm mt-4">
+        <div class="card-body">
+            <h5> Spending by Category</h5>
+
+            <canvas
+                baseChart
+                [data]="spendingByCategoryChartData"
+                [type]="'doughnut'">
+                </canvas>
+        </div>
+
+     </div>
 
 
     <h3>Recent Transactions</h3>

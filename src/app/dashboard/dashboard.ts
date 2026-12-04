@@ -7,6 +7,8 @@ import { AsyncPipe, CurrencyPipe, DatePipe } from '@angular/common';
 import { TransactionService } from '../services/transaction';
 import { Transaction } from '../models/transaction.model';
 import { firstValueFrom } from 'rxjs';
+import { BaseChartDirective } from 'ng2-charts';
+import { ChartConfiguration } from 'chart.js';
 
 
 @Component({
@@ -15,6 +17,8 @@ import { firstValueFrom } from 'rxjs';
     AsyncPipe,
     CurrencyPipe,
     DatePipe,
+    BaseChartDirective,
+
   ],
   standalone: true,
   templateUrl: './dashboard.html',
@@ -70,21 +74,33 @@ export class Dashboard {
 
   }
 
-  calculateSummary(){
-    const transactions = this.transactions();
+  calculateSummary() {
+  const transactions = this.transactions();
 
-    const income = transactions
-      .filter(t => t.type === 'income')
-      .reduce((total, t)=> total + Number(t.amount),0);
-
-    const expenses = transactions
-    .filter(t =>t.type === 'expense')
+  const income = transactions
+    .filter(t => t.type === 'income')
     .reduce((total, t) => total + Number(t.amount), 0);
 
-    this.totalIncome.set(income);
-    this.totalExpenses.set(expenses);
-    this.balance.set(income - expenses);
-  }
+  const expenses = transactions
+    .filter(t => t.type === 'expense')
+    .reduce((total, t) => total + Number(t.amount), 0);
+
+  this.totalIncome.set(income);
+  this.totalExpenses.set(expenses);
+  this.balance.set(income - expenses);
+
+  this.incomeExpenseChartData = {
+    labels: ['Income', 'Expenses'],
+    datasets: [
+      {
+        label: 'Amount',
+        data: [income, expenses],
+        backgroundColor: ['#198754', '#dc3545']
+      }
+    ]
+  };
+  this.calculateSpendingByCategory();
+}
 
   async logout(): Promise<void> {
     try {
@@ -97,5 +113,68 @@ export class Dashboard {
     }
   }
 
+  incomeExpenseChartData: ChartConfiguration<'bar'>['data']={
+    labels: ['Income', 'Expenses'],
+    datasets:[
+      {
+        label:'Amount',
+        data:[0,0]
+      }
+    ],
+    
+  };
 
+ 
+  
+  incomeExpensesChartOptions: ChartConfiguration<'bar'>['options']={
+    responsive:true,
+    plugins:{
+      legend:{
+        display:false
+      }
+    },
+    scales:{
+      y:{
+        beginAtZero:true
+      }
+    }
+  };
+
+
+  spendingByCategoryChartData: ChartConfiguration<'doughnut'>['data'] ={
+    labels:[],
+    datasets: [
+      {
+        label: 'Spending',
+        data:[]
+          }
+    ]
+  };
+
+  calculateSpendingByCategory() {
+    const expenses = this.transactions().filter(
+      t => t.type === 'expense'
+    );
+
+    const categoryTotals = expenses.reduce((totals,transaction)=>{
+
+    
+      const category = transaction.category;
+
+    totals[category] = (totals[category]|| 0) + Number(transaction.amount);
+
+    return totals;
+    }, {} as Record<string, number>);
+
+    this.spendingByCategoryChartData = {
+      labels: Object.keys(categoryTotals),
+      datasets:[
+        {
+          label:'Spending',
+          data: Object.values(categoryTotals)
+        }
+      ]
+    };
+  }
+  
 }
