@@ -106,3 +106,25 @@
     color:#6c757d;
     margin-bottom:0;
 }
+
+.chart-container{
+    position:relative;
+    width:100%;
+    height:350px;
+}
+
+@media(max-width: 576px){
+    .chart-container{
+        height:280px;
+    }
+}
+
+.transactions-table{
+    min-width:650px;
+}
+
+.transactions-table th,
+.transactions-table td{
+    white-space:nowrap;
+    vertical-align:middle;
+}

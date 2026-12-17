@@ -176,5 +176,30 @@ export class Dashboard {
       ]
     };
   }
+
+  async deleteTransaction(transaction: Transaction){
+    if(!transaction.id){
+      console.error('Transaction ID is missing');
+      return;
+    }
+
+    if(!confirm('Are you sure you want to delete tis transaction?')){
+      return;
+    }
+
+    try{
+      await this.transactionService.deleteTransaction(transaction.id);
+
+      this.transactions.update(current =>
+        current.filter(t => t.id !== transaction.id)
+      );
+      this.calculateSummary();
+
+      console.log('Transaction deleted successfully');
+
+    } catch(error){
+      console.error('Failed to delete transaction:', error);
+    }
+  }
   
 }

@@ -1,6 +1,6 @@
 import { Injectable, inject} from '@angular/core';
 import {Firestore,collection,
-  addDoc,query,where,getDocs, Timestamp} from '@angular/fire/firestore';
+  addDoc,query,where,getDocs, Timestamp,doc,deleteDoc} from '@angular/fire/firestore';
 import {Transaction} from '../models/transaction.model';
 
 @Injectable({
@@ -26,6 +26,7 @@ export class TransactionService {
       where('userId','==',userId)
     );
 
+
     const snapshot = await getDocs(transactionQuery);
 
     return snapshot.docs.map(doc =>{
@@ -41,5 +42,15 @@ export class TransactionService {
       } as Transaction;
 
     });
+  }
+
+
+  async deleteTransaction(transactionId: string): Promise<void>{
+    const transactionRef = doc(
+      this.firestore,
+      'transactions',
+      transactionId
+    );
+    await deleteDoc(transactionRef);
   }
 }
